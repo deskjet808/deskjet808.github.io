@@ -285,6 +285,15 @@ button{cursor:pointer}
 .x-box{width:100%;min-height:72px;margin:4px 0 6px;padding:8px 10px;font:14px/1.4 var(--font);color:#0b2f55;border-radius:4px;border:1px solid #8fa9c2;background:#fff;box-shadow:inset 0 1px 2px rgba(0,30,70,.18);resize:vertical}
 .x-msg{min-height:1.3em;font-weight:600}
 .x-msg.ok{color:#d4ffaa}.x-msg.bad{color:#ffe0a0}
+.x-h{margin:6px 0 6px;font-size:16px;font-weight:600;text-shadow:0 1px 2px rgba(0,35,80,.5)}
+.x-l{display:block;font-size:14px;margin:6px 0 4px;color:var(--on-glass-soft)}
+.x-in{width:100%;height:44px;padding:0 10px;font:16px var(--font);color:#0b2f55;border-radius:4px;border:1px solid #8fa9c2;background:#fff;box-shadow:inset 0 1px 2px rgba(0,30,70,.18)}
+.x-in:focus,.x-box:focus{outline:0;border-color:#3399ff;box-shadow:0 0 0 3px rgba(116,228,255,.55)}
+.x-note{font-size:13px !important;color:var(--on-glass-soft)}
+.gh-line{display:flex;align-items:center;gap:8px;font-weight:600}
+.gh-dot{width:12px;height:12px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 30%,#eaffd6,#86E750 45%,#3f8f22);box-shadow:0 0 6px rgba(134,231,80,.8)}
+.gh-dot.busy{background:radial-gradient(circle at 40% 30%,#e6fbff,#74E4FF 45%,#0C71C6);box-shadow:0 0 6px rgba(116,228,255,.8)}
+.gh-dot.err{background:radial-gradient(circle at 40% 30%,#fff1d6,#ffb84d 45%,#c76a00);box-shadow:0 0 6px rgba(255,184,77,.8)}
 
 </style>
 <style>
@@ -563,7 +572,7 @@ window.GYM_PLAN = {
         { guide: "calf-raise", sets: 3, reps: "10-15", rir: "0-1", rest: 75, kind: "isolation",
           why: "Calves and ankles for balance on the board", swap: null },
         { guide: "back-extension", sets: 2, reps: "12-15", rir: "1", rest: 75, kind: "isolation",
-          why: "Holds your chest up while you paddle", swap: "Floor Superman holds, 2 x 30 s" },
+          why: "Holds your chest up while you paddle", swap: "Cable pull-throughs (standing, rope on the low pulley), 2 x 12-15" },
         { guide: "hanging-knee-raise", sets: 2, reps: "10-15", rir: "1", rest: 75, kind: "isolation",
           why: "Core strength for a fast pop-up", swap: "Cable crunch" }
       ]
@@ -592,13 +601,12 @@ window.GYM_PLAN = {
     { text: "Assault Bike, 2 minutes at an easy pace", guide: null },
     { text: "Band external rotations, elbow at your side, 2 x 15 each arm", guide: "cable-external-rotation" },
     { text: "Band pull-aparts, 2 x 15", guide: "band-pull-apart" },
-    { text: "Thoracic extensions over a foam roller, 10 slow reps", guide: "thoracic-extension" },
     { text: "One light warm-up set of your first lift", guide: null }
   ],
   cooldown: [
     { text: "Doorway chest stretch, 2 x 30 s each side", guide: "doorway-stretch" },
-    { text: "Sleeper stretch, 2 x 30 s each side", guide: "sleeper-stretch" },
-    { text: "Child's pose with arms reaching forward, 30 s", guide: null }
+    { text: "Cross-body shoulder stretch, 2 x 30 s each side", guide: "cross-body-stretch" },
+    { text: "Standing lat stretch on a rack or pole, 2 x 30 s each side", guide: "standing-lat-stretch" }
   ],
   finishers: {
     d1: { title: "Sprint paddle sim", type: "intervals", rounds: 8, work: 20, rest: 40, effort: "9/10, all-out" },
@@ -1878,6 +1886,120 @@ window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
 
 </script>
 <script>
+window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
+  "cross-body-stretch": {
+    name: "Cross-body shoulder stretch",
+    plain: "You stand tall and gently pull one arm across the front of your chest with the other arm. It stretches the back of your shoulder, which gets tight from pulling and paddling. No lying on the floor needed.",
+    works: [
+      "Rear delts (the back of your shoulder)",
+      "Rotator cuff at the back of the shoulder (the small muscles that hold the ball of your shoulder in its socket)",
+      "The tissue at the back of the shoulder joint (often called the posterior capsule)",
+      "Upper back, a little, between your shoulder blades"
+    ],
+    feel: "You should feel a gentle pull across the back of the shoulder you are stretching, and maybe towards your shoulder blade. You should NOT feel pinching at the front or top of the shoulder, or tingling down the arm.",
+    video: { title: "Eliminate Shoulder Pain With This Exercise - Cross Body Adduction (Posterior Capsule Stretch)", channel: "Physical Therapy & Hand Clinic of Hillsboro", url: "https://www.youtube.com/watch?v=KrBCD8Hv-fk" },
+    setup: [
+      "Stand tall with your feet about hip width apart and your knees soft.",
+      "Let your shoulders relax down, away from your ears.",
+      "Lift the arm you want to stretch straight out in front of you to about shoulder height.",
+      "Bring that arm across the front of your chest, keeping it fairly straight.",
+      "Hook your other forearm or hand just above the elbow of the stretching arm, not on the elbow joint itself."
+    ],
+    steps: [
+      "Gently pull the stretching arm further across your chest with your other arm.",
+      "Keep the shoulder of the stretching arm pressed down and slightly back, so it doesn't ride up towards your ear.",
+      "Keep your chest facing forward. Don't twist your body to follow the arm.",
+      "Stop when you feel a mild to moderate pull at the back of the shoulder.",
+      "Hold for 30 seconds while breathing slowly. Let it ease a little deeper as the muscle relaxes.",
+      "Slowly release, then swap sides. Do 2 rounds of 30 seconds on each side."
+    ],
+    breathing: "Breathe slowly in through your nose and out through your mouth the whole time. Each time you breathe out, let the shoulder relax a little more. Never hold your breath.",
+    cues: [
+      "Shoulder down, away from ear",
+      "Pull above the elbow",
+      "Chest faces forward",
+      "Gentle pull, never pain",
+      "Breathe out, relax deeper"
+    ],
+    mistakes: [
+      { bad: "Shrugging the shoulder up towards the ear as you pull.", fix: "Push the shoulder down and slightly back first, then pull the arm across. The stretch moves to the back of the shoulder where you want it." },
+      { bad: "Twisting your whole body to follow the arm.", fix: "Keep your hips and chest facing straight ahead. Only the arm moves across." },
+      { bad: "Pulling on the elbow joint itself.", fix: "Hold just above the elbow, on the upper arm, so there is no strain on the joint." },
+      { bad: "Yanking hard to feel a big stretch.", fix: "Use a gentle, steady pull. A mild stretch held for 30 seconds does more than a sharp tug." },
+      { bad: "Rushing through it in a few seconds.", fix: "Count a full 30 seconds each side. The muscle needs time to relax." },
+      { bad: "Letting the arm drop well below shoulder height.", fix: "Keep the arm at roughly chest to shoulder height. If that pinches, drop it slightly lower until it doesn't." }
+    ],
+    easier: "Pull more gently, or bend the stretching arm at the elbow and hold it lower across your chest. You can also lean your arm against a wall or door frame instead of pulling it.",
+    harder: "Before pulling, set your shoulder blade back and down and hold it there the whole time. This makes the stretch go deeper into the back of the shoulder without pulling harder.",
+    safety: "Stop if you feel sharp or pinching pain in the front or top of the shoulder, clicking with pain, or tingling or numbness down the arm. A gentle pull is normal. Pain in the joint is not; get it checked by a physio.",
+    surf: "Paddling and pulling work the back of your shoulders hard, and that area gets tight. Keeping it loose helps your shoulder move freely in the water and lowers the risk of shoulder pain, a common surfer problem.",
+    checklist: [
+      "Standing tall, knees soft",
+      "Shoulder down, not shrugged",
+      "Hand above the elbow",
+      "Full 30 seconds each side"
+    ]
+  }
+});
+
+</script>
+<script>
+window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
+  "standing-lat-stretch": {
+    name: "Standing lat stretch",
+    plain: "You hold onto a squat rack upright or a pole at about hip height and sit your hips back until you feel a long stretch down the side of your back. It loosens the big back muscles after a pulling session, all while standing up.",
+    works: [
+      "Lats (the big wing-shaped muscles down the sides of your back)",
+      "Upper back (the muscles around your shoulder blades)",
+      "Back of the shoulders",
+      "A light stretch through the sides of your waist"
+    ],
+    feel: "You should feel a long, gentle pull down the side of your back, from your armpit towards your hip. You should NOT feel pinching in the front of your shoulder or any pain in your lower back.",
+    video: { title: "Standing lat stretch", channel: "", url: "https://www.youtube.com/watch?v=Sr8hYQbxcBs" },
+    setup: [
+      "Find a squat rack upright, a sturdy pole or a door frame you can grip firmly.",
+      "Stand about one big step back from it, side-on or facing it.",
+      "Grab it with one hand at about hip height, arm straight.",
+      "Put your feet hip width apart with your knees soft (slightly bent)."
+    ],
+    steps: [
+      "Keep your arm straight and hold on firmly.",
+      "Sit your hips back and away from the upright, like you are lowering into a chair.",
+      "Let your chest drop and your back round gently as your arm stretches out in front.",
+      "Turn your hips slightly away from the hand you are holding with to feel it more down that side.",
+      "Hold still for 30 seconds, breathing slowly.",
+      "Stand back up slowly, swap hands and do the other side. Do 2 rounds each side."
+    ],
+    breathing: "Breathe slowly in through your nose and out through your mouth. Each time you breathe out, let your hips sink back a little further.",
+    cues: [
+      "Arm long, hips back",
+      "Let your back round gently",
+      "Sink a bit more each breath",
+      "Relax your shoulder, don't shrug"
+    ],
+    mistakes: [
+      { bad: "Bending the arm and pulling on the upright.", fix: "Keep the arm straight and let your bodyweight do the stretching." },
+      { bad: "Standing too close, so there is no stretch.", fix: "Step back until your arm is fully straight before you sit your hips back." },
+      { bad: "Shrugging the shoulder up towards your ear.", fix: "Let the shoulder relax down and away from your ear." },
+      { bad: "Bouncing in and out of the stretch.", fix: "Get into position slowly and hold still for the full 30 seconds." },
+      { bad: "Holding something that can move, like a light bench.", fix: "Only use a fixed rack, pole or door frame that cannot slide or tip." }
+    ],
+    easier: "Don't sit back as far, and hold with both hands at once to share the stretch between both sides.",
+    harder: "Hold a little lower, sit further back, and turn your hips further away from the holding hand to reach deeper into the side of your back.",
+    safety: "Stop if you feel sharp pain in your shoulder or lower back, pins and needles down your arm, or a pinch at the front of the shoulder. A stretch should feel like a strong pull, never a sharp pain. If pain keeps coming back, get it checked by a physio.",
+    surf: "Your lats are the main muscle that pulls you through the water when you paddle. Stretching them after training keeps your reach long and your stroke smooth.",
+    checklist: [
+      "Grip something solid",
+      "Arm fully straight",
+      "Hips back, chest down",
+      "Shoulder relaxed",
+      "Hold 30 seconds, no bouncing"
+    ]
+  }
+});
+
+</script>
+<script>
 (function () {
   "use strict";
   var PLAN = window.GYM_PLAN || { days: [], warmup: [], cooldown: [], finishers: {}, progression: [] };
@@ -1947,7 +2069,7 @@ window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
     "tricep-pushdown": "arms", "preacher-curl": "arms", "overhead-tricep-ext": "arms",
     "smith-squat": "legs", "rdl": "legs", "leg-press": "legs", "leg-curl": "legs", "calf-raise": "legs", "bulgarian-split-squat": "legs",
     "hanging-knee-raise": "core",
-    "thoracic-extension": "mobility", "doorway-stretch": "mobility", "sleeper-stretch": "mobility"
+    "thoracic-extension": "mobility", "doorway-stretch": "mobility", "sleeper-stretch": "mobility", "cross-body-stretch": "mobility", "standing-lat-stretch": "mobility"
   };
   function badge(id) { return ic(CAT[id] || "dumbbell"); }
 
@@ -2047,11 +2169,13 @@ window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
       pane(ic("mobility"), "Warm-up", "5 minutes", simpleList(PLAN.warmup || [])) +
       pane(ic("cardio") && ICONS.dumbbell ? '<span style="color:#fff;display:block;padding:4px">' + ic("dumbbell") + '</span>' : "", "Workout", d.exercises.length + " exercises", '<ol class="tracks">' + rows + '</ol>') +
       '<section id="finisher" data-day="' + esc(d.id) + '"></section>' +
-      pane(ic("mobility"), "Cool-down", "3 to 5 minutes", simpleList(PLAN.cooldown || [])) +
+      pane(ic("mobility"), "Cool-down", "About 6 minutes, all standing", simpleList(PLAN.cooldown || [])) +
       pane(ic("dumbbell") ? '<span style="color:#fff;display:block;padding:4px">' + ic("dumbbell") + '</span>' : "", "How to progress", "", '<ol class="rules">' +
         (PLAN.progression || []).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ol>') +
-      pane('<span style="color:#fff;display:block;padding:4px">' + ic("history") + '</span>', "Move my history", "", '<div class="xfer">' +
-        '<p>Your logged sets are saved on this device only, separately for each web address. To move them, tap Copy here, then open the other version and tap Paste.</p>' +
+      pane('<span style="color:#fff;display:block;padding:4px">' + ic("history") + '</span>', "Back up my history", "", '<div class="xfer">' +
+        '<h3 class="x-h">Save to GitHub</h3><div id="gh-box">' + ghPanel() + '</div>' +
+        '<h3 class="x-h">Copy and paste</h3>' +
+        '<p>Moves history between versions by hand. Tap Copy here, then open the other version and tap Paste.</p>' +
         '<div class="howto-row"><button type="button" class="aero-btn" id="x-copy">' + ic("history") + 'Copy my history</button>' +
         '<button type="button" class="aero-btn green" id="x-paste">' + ic("plus") + 'Paste history</button></div>' +
         '<textarea id="x-box" class="x-box" rows="3" placeholder="If Paste does not work, press and hold here, choose Paste, then tap Import." aria-label="History data"></textarea>' +
@@ -2200,13 +2324,9 @@ window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
   function xmsg(t, ok) { var m = document.getElementById("x-msg"); if (m) { m.textContent = t; m.className = "x-msg" + (ok ? " ok" : " bad"); } }
   function readLog() { try { return JSON.parse(localStorage.getItem(LOG_KEY) || "{}") || {}; } catch (e) { return {}; } }
   function dkey(s) { var p = String(s || "").split("/"); return (p[2] || "") + (p[1] || "") + (p[0] || ""); }
-  function importText(txt) {
-    var data;
-    try { data = JSON.parse(String(txt || "").trim()); } catch (e) { xmsg("That doesn't look like Aero Gym history. Copy it again and retry.", false); return; }
-    if (data && data.app === "aero-gym") data = data.log;
-    if (!data || typeof data !== "object" || Array.isArray(data)) { xmsg("That doesn't look like Aero Gym history.", false); return; }
-    var cur = readLog(), added = 0;
-    Object.keys(data).forEach(function (ex) {
+  function mergeLog(cur, data) {
+    var added = 0;
+    Object.keys(data || {}).forEach(function (ex) {
       var inc = Array.isArray(data[ex]) ? data[ex] : [];
       var mine = Array.isArray(cur[ex]) ? cur[ex] : [];
       inc.forEach(function (s) {
@@ -2216,14 +2336,125 @@ window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
         if (!hit) { mine.push({ date: s.date, sets: sets }); added++; }
         else if (sets.length > hit.sets.length) { hit.sets = sets; added++; }
       });
-      mine.sort(function (a, b) { return dkey(a.date) < dkey(b.date) ? -1 : 1; });
+      mine.sort(function (x, y) { return dkey(x.date) < dkey(y.date) ? -1 : 1; });
       cur[ex] = mine;
     });
+    return added;
+  }
+  function importText(txt) {
+    var data;
+    try { data = JSON.parse(String(txt || "").trim()); } catch (e) { xmsg("That doesn't look like Aero Gym history. Copy it again and retry.", false); return; }
+    if (data && data.app === "aero-gym") data = data.log;
+    if (!data || typeof data !== "object" || Array.isArray(data)) { xmsg("That doesn't look like Aero Gym history.", false); return; }
+    var cur = readLog(), added = mergeLog(cur, data);
     try { localStorage.setItem(LOG_KEY, JSON.stringify(cur)); }
     catch (e) { xmsg("This browser won't let the app save data, so the import couldn't be kept.", false); return; }
     renderDay();
     xmsg(added ? "Imported " + added + " session" + (added === 1 ? "" : "s") + ". All done." : "Nothing new to import; you already have this history.", true);
+    scheduleSync(500);
   }
+
+  /* ---------- GitHub sync ---------- */
+  var SYNC_KEY = "gymapp.v1.sync", GH_FILE = "history.json";
+  var gh = { state: "", msg: "", running: false, again: false, timer: null };
+  function ghCfg() { try { return JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); } catch (e) { return null; } }
+  function ghSave(c) { try { if (c) localStorage.setItem(SYNC_KEY, JSON.stringify(c)); else localStorage.removeItem(SYNC_KEY); return true; } catch (e) { return false; } }
+  function hhmm(d) { return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  function ghPanel() {
+    var c = ghCfg();
+    if (!c) {
+      return '<p>Saves your history to a private file in your GitHub account after every set, and loads it back when you open the app. Works in the home-screen version.</p>' +
+        '<label class="x-l" for="gh-repo">Private repo</label><input class="x-in" id="gh-repo" value="deskjet808/aero-gym-data" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+        '<label class="x-l" for="gh-token">Access key (token)</label><input class="x-in" id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" spellcheck="false">' +
+        '<p class="x-note">The key stays on this phone only. It is never put into the app\'s code or uploaded anywhere except GitHub.</p>' +
+        '<div class="howto-row"><button type="button" class="aero-btn green" id="gh-connect">' + ic("check") + 'Connect and save</button></div>' +
+        '<p class="x-msg ' + (gh.state === "err" ? "bad" : "ok") + '" id="gh-msg" role="status" aria-live="polite">' + esc(gh.msg) + '</p>';
+    }
+    var line = gh.msg || (c.last ? "Last saved to GitHub at " + c.last + "." : "Connected. Waiting for the first save.");
+    return '<p class="gh-line"><span class="gh-dot ' + (gh.state || "ok") + '" aria-hidden="true"></span><span id="gh-msg" role="status" aria-live="polite">' + esc(line) + '</span></p>' +
+      '<p class="x-note">Saving to ' + esc(c.repo) + ', file ' + GH_FILE + '.</p>' +
+      '<div class="howto-row"><button type="button" class="aero-btn" id="gh-sync">' + ic("history") + 'Sync now</button>' +
+      '<button type="button" class="aero-btn silver" id="gh-forget">Disconnect</button></div>';
+  }
+  function ghPaint(state, msg) {
+    gh.state = state; gh.msg = msg;
+    var box = document.getElementById("gh-box");
+    if (box) box.innerHTML = ghPanel();
+  }
+  function b64enc(s) { return btoa(unescape(encodeURIComponent(s))); }
+  function b64dec(s) { return decodeURIComponent(escape(atob(String(s).replace(/\s/g, "")))); }
+  function ghFetch(c, method, body) {
+    return fetch("https://api.github.com/repos/" + c.repo + "/contents/" + GH_FILE, {
+      method: method, cache: "no-store",
+      headers: { "Authorization": "Bearer " + c.token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      body: body ? JSON.stringify(body) : undefined
+    });
+  }
+  function ghErr(r) {
+    if (r.status === 401) return "GitHub rejected the access key. It may be wrong or expired.";
+    if (r.status === 403) return "The access key isn't allowed to change this repo. Check it has Contents: Read and write.";
+    if (r.status === 404) return "Couldn't find that repo. Check the name, and that the key has access to it.";
+    return "GitHub said no (error " + r.status + "). Try again shortly.";
+  }
+  async function ghSync(retry) {
+    var c = ghCfg();
+    if (!c || !c.token) return;
+    if (gh.running) { gh.again = true; return; }
+    gh.running = true;
+    ghPaint("busy", "Saving to GitHub...");
+    try {
+      var r = await ghFetch(c, "GET"), sha = null, remote = {};
+      if (r.status === 200) {
+        var j = await r.json(); sha = j.sha;
+        try { var parsed = JSON.parse(b64dec(j.content)); remote = (parsed && parsed.log) || {}; } catch (e) { remote = {}; }
+      } else if (r.status !== 404 || !c.verified) {
+        if (r.status !== 404) throw new Error(ghErr(r));
+      }
+      var local = readLog(), before = JSON.stringify(local);
+      var gained = mergeLog(local, remote);
+      if (gained) { try { localStorage.setItem(LOG_KEY, JSON.stringify(local)); } catch (e) {} renderDay(); }
+      var remoteMerged = JSON.parse(JSON.stringify(remote)); mergeLog(remoteMerged, local);
+      if (sha && JSON.stringify(remoteMerged) === JSON.stringify(remote)) {
+        c.verified = true; c.last = hhmm(new Date()); ghSave(c);
+        ghPaint("ok", "Up to date. Checked GitHub at " + c.last + "." + (gained ? " Loaded " + gained + " session" + (gained === 1 ? "" : "s") + " from GitHub." : ""));
+      } else {
+        var body = { message: "Aero Gym history " + todayStr() + " " + hhmm(new Date()), content: b64enc(JSON.stringify({ app: "aero-gym", v: 1, saved: new Date().toISOString(), log: local }, null, 1)) };
+        if (sha) body.sha = sha;
+        var p = await ghFetch(c, "PUT", body);
+        if ((p.status === 409 || p.status === 422) && !retry) { gh.running = false; return ghSync(true); }
+        if (p.status !== 200 && p.status !== 201) throw new Error(ghErr(p));
+        c.verified = true; c.last = hhmm(new Date()); ghSave(c);
+        ghPaint("ok", "Saved to GitHub at " + c.last + "." + (gained ? " Loaded " + gained + " session" + (gained === 1 ? "" : "s") + " from GitHub." : ""));
+      }
+    } catch (err) {
+      var m = err && err.message && err.message.indexOf("GitHub") > -1 ? err.message : "Couldn't reach GitHub. Your sets are still saved on this phone and will upload next time.";
+      ghPaint("err", m);
+    }
+    gh.running = false;
+    if (gh.again) { gh.again = false; scheduleSync(1500); }
+  }
+  function scheduleSync(ms) { if (!ghCfg()) return; clearTimeout(gh.timer); gh.timer = setTimeout(function () { ghSync(false); }, ms || 3000); }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && gh.timer) { clearTimeout(gh.timer); ghSync(false); } });
+
+  main.addEventListener("click", function (e) {
+    var b = e.target.closest("#gh-connect,#gh-sync,#gh-forget");
+    if (!b) { if (e.target.closest('[data-gf-action="tick"],[data-gf-action^="clear"]')) scheduleSync(3000); return; }
+    if (b.id === "gh-connect") {
+      var repo = (document.getElementById("gh-repo").value || "").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/$/, "");
+      var token = (document.getElementById("gh-token").value || "").trim();
+      if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { ghPaint("err", "Repo should look like yourname/repo-name."); return; }
+      if (!token) { ghPaint("err", "Paste your access key first."); return; }
+      if (!ghSave({ repo: repo, token: token, last: "" })) { ghPaint("err", "This browser won't let the app save settings."); return; }
+      ghPaint("busy", "Connecting...");
+      ghSync(false).then(function () {
+        if (gh.state === "err") { var m = gh.msg; ghSave(null); ghPaint("err", m + " Nothing was saved, so try again."); }
+      });
+    } else if (b.id === "gh-sync") { ghSync(false); }
+    else { ghSave(null); ghPaint("", "Disconnected. The access key was removed from this phone."); }
+  });
+  main.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.closest(".ex-log")) scheduleSync(3000); });
+  if (ghCfg()) setTimeout(function () { ghSync(false); }, 800);
+
   main.addEventListener("click", function (e) {
     var b = e.target.closest("#x-copy,#x-paste,#x-import");
     if (!b) return;
