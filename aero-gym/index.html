@@ -279,6 +279,12 @@ button{cursor:pointer}
 :root[data-theme=dark] .video-meta{color:#9fc3e2}
 
 @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+/* history transfer */
+.xfer{padding:6px 10px 12px}
+.xfer p{margin:0 0 8px;font-size:15px;text-shadow:0 1px 1px rgba(0,35,80,.45)}
+.x-box{width:100%;min-height:72px;margin:4px 0 6px;padding:8px 10px;font:14px/1.4 var(--font);color:#0b2f55;border-radius:4px;border:1px solid #8fa9c2;background:#fff;box-shadow:inset 0 1px 2px rgba(0,30,70,.18);resize:vertical}
+.x-msg{min-height:1.3em;font-weight:600}
+.x-msg.ok{color:#d4ffaa}.x-msg.bad{color:#ffe0a0}
 
 </style>
 <style>
@@ -2043,7 +2049,14 @@ window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
       '<section id="finisher" data-day="' + esc(d.id) + '"></section>' +
       pane(ic("mobility"), "Cool-down", "3 to 5 minutes", simpleList(PLAN.cooldown || [])) +
       pane(ic("dumbbell") ? '<span style="color:#fff;display:block;padding:4px">' + ic("dumbbell") + '</span>' : "", "How to progress", "", '<ol class="rules">' +
-        (PLAN.progression || []).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ol>');
+        (PLAN.progression || []).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ol>') +
+      pane('<span style="color:#fff;display:block;padding:4px">' + ic("history") + '</span>', "Move my history", "", '<div class="xfer">' +
+        '<p>Your logged sets are saved on this device only, separately for each web address. To move them, tap Copy here, then open the other version and tap Paste.</p>' +
+        '<div class="howto-row"><button type="button" class="aero-btn" id="x-copy">' + ic("history") + 'Copy my history</button>' +
+        '<button type="button" class="aero-btn green" id="x-paste">' + ic("plus") + 'Paste history</button></div>' +
+        '<textarea id="x-box" class="x-box" rows="3" placeholder="If Paste does not work, press and hold here, choose Paste, then tap Import." aria-label="History data"></textarea>' +
+        '<div class="howto-row"><button type="button" class="aero-btn silver" id="x-import">Import from box</button></div>' +
+        '<p class="x-msg" id="x-msg" role="status" aria-live="polite"></p></div>');
 
     document.dispatchEvent(new CustomEvent("gym:render", { detail: { dayId: d.id } }));
     updateProgress();
@@ -2180,6 +2193,52 @@ window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
       if (e.shiftKey && (document.activeElement === first || !sheet.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
+  });
+
+  /* ---------- Move history between devices or addresses ---------- */
+  var LOG_KEY = "gymapp.v1.log";
+  function xmsg(t, ok) { var m = document.getElementById("x-msg"); if (m) { m.textContent = t; m.className = "x-msg" + (ok ? " ok" : " bad"); } }
+  function readLog() { try { return JSON.parse(localStorage.getItem(LOG_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function dkey(s) { var p = String(s || "").split("/"); return (p[2] || "") + (p[1] || "") + (p[0] || ""); }
+  function importText(txt) {
+    var data;
+    try { data = JSON.parse(String(txt || "").trim()); } catch (e) { xmsg("That doesn't look like Aero Gym history. Copy it again and retry.", false); return; }
+    if (data && data.app === "aero-gym") data = data.log;
+    if (!data || typeof data !== "object" || Array.isArray(data)) { xmsg("That doesn't look like Aero Gym history.", false); return; }
+    var cur = readLog(), added = 0;
+    Object.keys(data).forEach(function (ex) {
+      var inc = Array.isArray(data[ex]) ? data[ex] : [];
+      var mine = Array.isArray(cur[ex]) ? cur[ex] : [];
+      inc.forEach(function (s) {
+        if (!s || typeof s.date !== "string" || !Array.isArray(s.sets)) return;
+        var sets = s.sets.map(function (z) { return { kg: Number(z && z.kg) || 0, reps: Number(z && z.reps) || 0 }; });
+        var hit = mine.filter(function (m) { return m.date === s.date; })[0];
+        if (!hit) { mine.push({ date: s.date, sets: sets }); added++; }
+        else if (sets.length > hit.sets.length) { hit.sets = sets; added++; }
+      });
+      mine.sort(function (a, b) { return dkey(a.date) < dkey(b.date) ? -1 : 1; });
+      cur[ex] = mine;
+    });
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(cur)); }
+    catch (e) { xmsg("This browser won't let the app save data, so the import couldn't be kept.", false); return; }
+    renderDay();
+    xmsg(added ? "Imported " + added + " session" + (added === 1 ? "" : "s") + ". All done." : "Nothing new to import; you already have this history.", true);
+  }
+  main.addEventListener("click", function (e) {
+    var b = e.target.closest("#x-copy,#x-paste,#x-import");
+    if (!b) return;
+    var box = document.getElementById("x-box");
+    if (b.id === "x-copy") {
+      var payload = JSON.stringify({ app: "aero-gym", v: 1, exported: todayStr(), log: readLog() });
+      box.value = payload;
+      var ok = function () { xmsg("Copied. Now open the other version and tap Paste history.", true); };
+      var fail = function () { box.focus(); box.select(); xmsg("Couldn't copy automatically. The data is in the box: press and hold it, Select All, then Copy.", false); };
+      try { navigator.clipboard.writeText(payload).then(ok, fail); } catch (err) { fail(); }
+    } else if (b.id === "x-paste") {
+      try {
+        navigator.clipboard.readText().then(importText, function () { box.focus(); xmsg("Paste was blocked. Press and hold the box, choose Paste, then tap Import from box.", false); });
+      } catch (err) { box.focus(); xmsg("Press and hold the box, choose Paste, then tap Import from box.", false); }
+    } else { importText(box.value); }
   });
 
   window.GymApp = { openGuide: openGuide, closeGuide: closeGuide, render: renderDay, refresh: updateProgress };
