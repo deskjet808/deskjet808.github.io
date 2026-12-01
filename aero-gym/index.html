@@ -300,11 +300,11 @@ button{cursor:pointer}
 /* iPhone home-screen: solid strip under the status bar, floating title bar below it */
 :root{--safe:env(safe-area-inset-top,0px)}
 body{padding-top:calc(var(--safe) + 14px)}
-body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(var(--safe) + 10px);z-index:45;pointer-events:none;
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--safe);z-index:45;pointer-events:none;
   background:linear-gradient(180deg,#2668c4,#3a86da);box-shadow:0 1px 0 rgba(255,255,255,.35),0 2px 8px rgba(0,30,80,.25)}
 :root[data-theme=dark] body::before{background:linear-gradient(180deg,#020c24,#06306b)}
-.titlebar{top:calc(var(--safe) + 10px);margin:0 0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.5)}
-@media(min-width:900px){body{padding-top:36px}body::before{display:none}.titlebar{top:36px;border-radius:12px 12px 0 0;border-width:0 0 1px}}
+.titlebar{position:relative;top:0;margin:0 0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.5)}
+@media(min-width:900px){body{padding-top:36px}body::before{display:none}.titlebar{top:0;border-radius:12px 12px 0 0;border-width:0 0 1px}}
 
 </style>
 <style>
