@@ -85,7 +85,7 @@ button{cursor:pointer}
 
 /* ---------- Window frame ---------- */
 .window{width:min(640px,100%);margin:0 auto;padding:0 12px calc(110px + env(safe-area-inset-bottom,0px))}
-.titlebar{position:sticky;top:0;z-index:40;margin:0 -12px 14px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;display:flex;align-items:center;gap:10px;
+.titlebar{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;margin:0 -12px 14px;padding:8px 14px 8px;display:flex;align-items:center;gap:10px;
   background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,.12) 50%,rgba(255,255,255,.02) 51%,rgba(255,255,255,.1)),rgba(8,86,166,.55);
   -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
   border-bottom:1px solid rgba(255,255,255,.5);box-shadow:inset 0 -1px 0 rgba(0,30,80,.35),0 6px 18px rgba(0,30,80,.25)}
@@ -294,6 +294,15 @@ button{cursor:pointer}
 .gh-dot{width:12px;height:12px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 30%,#eaffd6,#86E750 45%,#3f8f22);box-shadow:0 0 6px rgba(134,231,80,.8)}
 .gh-dot.busy{background:radial-gradient(circle at 40% 30%,#e6fbff,#74E4FF 45%,#0C71C6);box-shadow:0 0 6px rgba(116,228,255,.8)}
 .gh-dot.err{background:radial-gradient(circle at 40% 30%,#fff1d6,#ffb84d 45%,#c76a00);box-shadow:0 0 6px rgba(255,184,77,.8)}
+.gbtn{min-width:220px}
+.aero-btn[disabled]{opacity:.6;cursor:default}
+
+/* iPhone home-screen: keep the status bar area clean, start the page below it */
+body{padding-top:calc(env(safe-area-inset-top,0px) + 4px)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:45;pointer-events:none;
+  background:linear-gradient(180deg,#2c74cf,#3a86da);box-shadow:0 1px 0 rgba(255,255,255,.35)}
+:root[data-theme=dark] body::before{background:linear-gradient(180deg,#020c24,#06306b)}
+@media(min-width:900px){body{padding-top:36px}}
 
 </style>
 <style>
@@ -2000,6 +2009,157 @@ window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
 
 </script>
 <script>
+window.AERO_FIREBASE = {"apiKey": "AIzaSyAfH0sdZwKc_qzNRZumq2_nC02sX9GUlho", "authDomain": "aero-gym-10c3c.firebaseapp.com", "projectId": "aero-gym-10c3c", "storageBucket": "aero-gym-10c3c.firebasestorage.app", "messagingSenderId": "476711328291", "appId": "1:476711328291:web:9047217f56b8c5ad6b6f96"};
+
+</script>
+<script>
+/* Aero Gym cloud sync: Google sign-in + Firestore. Plain classic script. */
+(function () {
+  "use strict";
+  var V = "10.12.2", BASE = "https://www.gstatic.com/firebasejs/" + V + "/";
+  var LOG_KEY = "gymapp.v1.log";
+  var CFG = window.AERO_FIREBASE;
+  var st = { state: CFG ? "loading" : "off", user: null, msg: "", last: "" };
+  var listeners = [], mods = null, loading = null, running = false, again = false, timer = null;
+
+  function notify() { var s = status(); listeners.forEach(function (fn) { try { fn(s); } catch (e) {} }); }
+  function set(state, msg) { st.state = state; if (msg !== undefined) st.msg = msg; notify(); }
+  function status() { return { state: st.state, user: st.user ? { email: st.user.email || "", name: st.user.displayName || "" } : null, msg: st.msg, last: st.last }; }
+  function hhmm(d) { return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+
+  function readLog() { try { return JSON.parse(localStorage.getItem(LOG_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function writeLog(l) { try { localStorage.setItem(LOG_KEY, JSON.stringify(l)); } catch (e) {} }
+  function dkey(s) { var p = String(s || "").split("/"); return (p[2] || "") + (p[1] || "").padStart(2, "0") + (p[0] || "").padStart(2, "0"); }
+  function clean(sessions) {
+    return (Array.isArray(sessions) ? sessions : []).filter(function (s) { return s && typeof s.date === "string" && Array.isArray(s.sets); })
+      .map(function (s) { return { date: s.date, sets: s.sets.map(function (z) { return { kg: Number(z && z.kg) || 0, reps: Number(z && z.reps) || 0 }; }) }; });
+  }
+  /* union by date; same date keeps whichever has more sets; sorted ascending */
+  function mergeInto(cur, inc) {
+    var gained = 0;
+    Object.keys(inc || {}).forEach(function (ex) {
+      var mine = clean(cur[ex]);
+      clean(inc[ex]).forEach(function (s) {
+        var hit = null;
+        for (var i = 0; i < mine.length; i++) if (mine[i].date === s.date) { hit = mine[i]; break; }
+        if (!hit) { mine.push(s); gained++; }
+        else if (s.sets.length > hit.sets.length) { hit.sets = s.sets; gained++; }
+      });
+      cur[ex] = mine;
+    });
+    Object.keys(cur).forEach(function (ex) {
+      cur[ex] = clean(cur[ex]).sort(function (a, b) { return dkey(a.date) < dkey(b.date) ? -1 : dkey(a.date) > dkey(b.date) ? 1 : 0; });
+    });
+    return gained;
+  }
+
+  function friendly(err) {
+    var c = (err && err.code) || "";
+    if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") return "Sign-in was closed before it finished. Tap Sign in with Google to try again.";
+    if (c === "auth/network-request-failed" || c === "unavailable") return "Couldn't reach Google. Check your connection and try again. Your sets are still saved on this phone.";
+    if (c === "auth/unauthorized-domain") return "Google sign-in isn't allowed on this web address yet.";
+    if (c === "permission-denied") return "Google said this account isn't allowed to save here.";
+    return "Something went wrong with Google sign-in. Try again shortly.";
+  }
+
+  function preload() {
+    if (!CFG) return Promise.resolve(null);
+    if (loading) return loading;
+    set("loading", "Loading Google sign-in...");
+    var get = window.__AERO_FB_MODS ? Promise.resolve(window.__AERO_FB_MODS) :
+      Promise.all([import(BASE + "firebase-app.js"), import(BASE + "firebase-auth.js"), import(BASE + "firebase-firestore.js")])
+        .then(function (m) { return { app: m[0], auth: m[1], fs: m[2] }; });
+    loading = get.then(function (m) {
+      var app = m.app.initializeApp(CFG);
+      mods = { au: m.auth, fs: m.fs, auth: m.auth.getAuth(app), db: m.fs.getFirestore(app) };
+      m.auth.onAuthStateChanged(mods.auth, function (u) {
+        st.user = u || null;
+        if (u) { set("busy", "Signed in. Syncing..."); syncNow(); }
+        else set("signedout", "");
+      });
+      Promise.resolve(m.auth.getRedirectResult(mods.auth)).catch(function (e) { set("err", friendly(e)); });
+      return mods;
+    }, function () {
+      set("err", "Google sign-in works in the home-screen version of the app.");
+      return null;
+    });
+    return loading;
+  }
+
+  /* Must be called directly from a click handler; no awaits before the popup opens. */
+  function signIn() {
+    if (!mods) { set(st.state === "err" ? "err" : "loading", st.state === "err" ? st.msg : "Still loading Google sign-in. Tap again in a moment."); return Promise.resolve(false); }
+    var au = mods.au, p = new au.GoogleAuthProvider();
+    try { p.setCustomParameters({ prompt: "select_account" }); } catch (e) {}
+    return au.signInWithPopup(mods.auth, p).then(function () { return true; }, function (e) {
+      var c = (e && e.code) || "";
+      if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment" || c === "auth/cancelled-popup-request") {
+        return au.signInWithRedirect(mods.auth, p).then(function () { return true; }, function (e2) { set("err", friendly(e2)); return false; });
+      }
+      set(st.user ? "ok" : "signedout", friendly(e)); if (!st.user) set("err", friendly(e));
+      return false;
+    });
+  }
+
+  function signOut() {
+    if (!mods) return Promise.resolve();
+    clearTimeout(timer); timer = null;
+    return mods.au.signOut(mods.auth).then(function () { st.user = null; st.last = ""; set("signedout", "Signed out. Your sets stay on this phone."); });
+  }
+
+  async function syncNow() {
+    if (!mods || !st.user) return false;
+    if (running) { again = true; return false; }
+    running = true; set("busy", "Syncing...");
+    try {
+      var fs = mods.fs, uid = st.user.uid;
+      var snap = await fs.getDocs(fs.collection(mods.db, "users", uid, "log"));
+      var remote = {};
+      snap.forEach(function (d) { var v = d.data() || {}; remote[d.id] = clean(v.sessions); });
+      var local = readLog();
+      var gained = mergeInto(local, remote);
+      writeLog(local);
+      var batch = fs.writeBatch(mods.db), n = 0;
+      Object.keys(local).forEach(function (ex) {
+        if (JSON.stringify(clean(local[ex])) !== JSON.stringify(clean(remote[ex]))) {
+          batch.set(fs.doc(mods.db, "users", uid, "log", ex), { sessions: clean(local[ex]), updated: fs.serverTimestamp() });
+          n++;
+        }
+      });
+      if (n) await batch.commit();
+      st.last = hhmm(new Date());
+      set("ok", (gained ? "Loaded " + gained + " session" + (gained === 1 ? "" : "s") + " from your Google account. " : "") + "Synced at " + st.last + ".");
+      if (gained && window.GymApp && typeof window.GymApp.render === "function") { try { window.GymApp.render(); } catch (e) {} }
+      return true;
+    } catch (e) {
+      set("err", friendly(e));
+      return false;
+    } finally {
+      running = false;
+      if (again) { again = false; syncSoon(800); }
+    }
+  }
+
+  function syncSoon(ms) {
+    if (!st.user) return;
+    clearTimeout(timer);
+    timer = setTimeout(function () { timer = null; syncNow(); }, ms == null ? 3000 : ms);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden" && timer) { clearTimeout(timer); timer = null; syncNow(); }
+  });
+
+  window.GymCloud = {
+    available: !!CFG, preload: preload, signIn: signIn, signOut: signOut,
+    syncSoon: syncSoon, syncNow: syncNow, status: status,
+    onChange: function (fn) { if (typeof fn === "function") listeners.push(fn); },
+    _merge: mergeInto
+  };
+  if (CFG) preload();
+})();
+
+</script>
+<script>
 (function () {
   "use strict";
   var PLAN = window.GYM_PLAN || { days: [], warmup: [], cooldown: [], finishers: {}, progression: [] };
@@ -2173,7 +2333,8 @@ window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
       pane(ic("dumbbell") ? '<span style="color:#fff;display:block;padding:4px">' + ic("dumbbell") + '</span>' : "", "How to progress", "", '<ol class="rules">' +
         (PLAN.progression || []).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ol>') +
       pane('<span style="color:#fff;display:block;padding:4px">' + ic("history") + '</span>', "Back up my history", "", '<div class="xfer">' +
-        '<h3 class="x-h">Save to GitHub</h3><div id="gh-box">' + ghPanel() + '</div>' +
+        (window.GymCloud && window.GymCloud.available ? '<h3 class="x-h">Sync with Google</h3><div id="cloud-box">' + cloudPanel() + '</div>' : '') +
+        (ghCfg() ? '<h3 class="x-h">Save to GitHub</h3><div id="gh-box">' + ghPanel() + '</div>' : '') +
         '<h3 class="x-h">Copy and paste</h3>' +
         '<p>Moves history between versions by hand. Tap Copy here, then open the other version and tap Paste.</p>' +
         '<div class="howto-row"><button type="button" class="aero-btn" id="x-copy">' + ic("history") + 'Copy my history</button>' +
@@ -2352,6 +2513,7 @@ window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
     renderDay();
     xmsg(added ? "Imported " + added + " session" + (added === 1 ? "" : "s") + ". All done." : "Nothing new to import; you already have this history.", true);
     scheduleSync(500);
+    if (window.GymCloud) window.GymCloud.syncSoon(500);
   }
 
   /* ---------- GitHub sync ---------- */
@@ -2471,6 +2633,34 @@ window.GYM_GUIDES = Object.assign(window.GYM_GUIDES || {}, {
       } catch (err) { box.focus(); xmsg("Press and hold the box, choose Paste, then tap Import from box.", false); }
     } else { importText(box.value); }
   });
+
+  /* ---------- Google sign-in sync (cloud.js) ---------- */
+  function cloudPanel() {
+    var C = window.GymCloud;
+    if (!C || !C.available) return '<p class="x-note">Google sync isn\'t set up yet.</p>';
+    var s = C.status() || {}, dot = s.state === "err" ? "err" : (s.state === "ok" ? "ok" : "busy");
+    if (!s.user) {
+      return '<p>Sign in once with your Google account and your history is saved online after every set. Sign in on any device to get it back.</p>' +
+        '<div class="howto-row"><button type="button" class="aero-btn green gbtn" id="c-in"' + (s.state === "loading" ? " disabled" : "") + '>' + ic("check") + (s.state === "loading" ? "Loading..." : "Sign in with Google") + '</button></div>' +
+        (s.msg ? '<p class="x-msg ' + (s.state === "err" ? "bad" : "ok") + '" role="status" aria-live="polite">' + esc(s.msg) + '</p>' : '<p class="x-msg" role="status" aria-live="polite"></p>');
+    }
+    var line = s.msg || (s.last ? "Synced at " + s.last + "." : "Signed in. Syncing...");
+    return '<p class="gh-line"><span class="gh-dot ' + dot + '" aria-hidden="true"></span><span role="status" aria-live="polite">' + esc(line) + '</span></p>' +
+      '<p class="x-note">Signed in as ' + esc(s.user.email || s.user.name || "your Google account") + '.</p>' +
+      '<div class="howto-row"><button type="button" class="aero-btn" id="c-sync">' + ic("history") + 'Sync now</button>' +
+      '<button type="button" class="aero-btn silver" id="c-out">Sign out</button></div>';
+  }
+  function cloudPaint() { var b = document.getElementById("cloud-box"); if (b) b.innerHTML = cloudPanel(); }
+  if (window.GymCloud) {
+    try { window.GymCloud.onChange(cloudPaint); window.GymCloud.preload(); } catch (e) {}
+  }
+  main.addEventListener("click", function (e) {
+    var C = window.GymCloud; if (!C) return;
+    var b = e.target.closest("#c-in,#c-sync,#c-out");
+    if (!b) { if (e.target.closest('[data-gf-action="tick"],[data-gf-action^="clear"]')) C.syncSoon(3000); return; }
+    if (b.id === "c-in") C.signIn(); else if (b.id === "c-sync") C.syncNow(); else C.signOut();
+  });
+  main.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.closest(".ex-log") && window.GymCloud) window.GymCloud.syncSoon(3000); });
 
   window.GymApp = { openGuide: openGuide, closeGuide: closeGuide, render: renderDay, refresh: updateProgress };
 
