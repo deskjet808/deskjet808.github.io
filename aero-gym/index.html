@@ -299,7 +299,7 @@ button{cursor:pointer}
 
 /* iPhone home-screen: solid strip under the status bar, floating title bar below it */
 :root{--safe:env(safe-area-inset-top,0px)}
-body{padding-top:calc(var(--safe) + 14px)}
+body{padding-top:calc(var(--safe) + 24px)}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--safe);z-index:45;pointer-events:none;
   background:linear-gradient(180deg,#2668c4,#3a86da);box-shadow:0 1px 0 rgba(255,255,255,.35),0 2px 8px rgba(0,30,80,.25)}
 :root[data-theme=dark] body::before{background:linear-gradient(180deg,#020c24,#06306b)}
