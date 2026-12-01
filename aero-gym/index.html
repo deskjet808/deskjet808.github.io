@@ -297,12 +297,14 @@ button{cursor:pointer}
 .gbtn{min-width:220px}
 .aero-btn[disabled]{opacity:.6;cursor:default}
 
-/* iPhone home-screen: keep the status bar area clean, start the page below it */
-body{padding-top:calc(env(safe-area-inset-top,0px) + 4px)}
-body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:45;pointer-events:none;
-  background:linear-gradient(180deg,#2c74cf,#3a86da);box-shadow:0 1px 0 rgba(255,255,255,.35)}
+/* iPhone home-screen: solid strip under the status bar, floating title bar below it */
+:root{--safe:env(safe-area-inset-top,0px)}
+body{padding-top:calc(var(--safe) + 14px)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(var(--safe) + 10px);z-index:45;pointer-events:none;
+  background:linear-gradient(180deg,#2668c4,#3a86da);box-shadow:0 1px 0 rgba(255,255,255,.35),0 2px 8px rgba(0,30,80,.25)}
 :root[data-theme=dark] body::before{background:linear-gradient(180deg,#020c24,#06306b)}
-@media(min-width:900px){body{padding-top:36px}}
+.titlebar{top:calc(var(--safe) + 10px);margin:0 0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.5)}
+@media(min-width:900px){body{padding-top:36px}body::before{display:none}.titlebar{top:36px;border-radius:12px 12px 0 0;border-width:0 0 1px}}
 
 </style>
 <style>
@@ -2335,13 +2337,7 @@ window.AERO_FIREBASE = {"apiKey": "AIzaSyAfH0sdZwKc_qzNRZumq2_nC02sX9GUlho", "au
       pane('<span style="color:#fff;display:block;padding:4px">' + ic("history") + '</span>', "Back up my history", "", '<div class="xfer">' +
         (window.GymCloud && window.GymCloud.available ? '<h3 class="x-h">Sync with Google</h3><div id="cloud-box">' + cloudPanel() + '</div>' : '') +
         (ghCfg() ? '<h3 class="x-h">Save to GitHub</h3><div id="gh-box">' + ghPanel() + '</div>' : '') +
-        '<h3 class="x-h">Copy and paste</h3>' +
-        '<p>Moves history between versions by hand. Tap Copy here, then open the other version and tap Paste.</p>' +
-        '<div class="howto-row"><button type="button" class="aero-btn" id="x-copy">' + ic("history") + 'Copy my history</button>' +
-        '<button type="button" class="aero-btn green" id="x-paste">' + ic("plus") + 'Paste history</button></div>' +
-        '<textarea id="x-box" class="x-box" rows="3" placeholder="If Paste does not work, press and hold here, choose Paste, then tap Import." aria-label="History data"></textarea>' +
-        '<div class="howto-row"><button type="button" class="aero-btn silver" id="x-import">Import from box</button></div>' +
-        '<p class="x-msg" id="x-msg" role="status" aria-live="polite"></p></div>');
+        '</div>');
 
     document.dispatchEvent(new CustomEvent("gym:render", { detail: { dayId: d.id } }));
     updateProgress();
