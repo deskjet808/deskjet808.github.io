@@ -12,7 +12,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aero Gym">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@300;400;500;600;700&display=swap">
@@ -2359,9 +2358,23 @@ window.AERO_FIREBASE = {"apiKey": "AIzaSyAfH0sdZwKc_qzNRZumq2_nC02sX9GUlho", "au
     if (r) {
       var li = r.closest(".track"), id = li.getAttribute("data-ex"), det = li.querySelector(".detail");
       var now = r.getAttribute("aria-expanded") !== "true";
+      if (now) {
+        /* Accordion: close any other open exercise first */
+        main.querySelectorAll('.track .row[aria-expanded="true"]').forEach(function (o) {
+          if (o === r) return;
+          var oli = o.closest(".track");
+          o.setAttribute("aria-expanded", "false");
+          oli.querySelector(".detail").hidden = true;
+          open[oli.getAttribute("data-ex")] = false;
+        });
+      }
       r.setAttribute("aria-expanded", now);
       det.hidden = !now;
       open[id] = now;
+      if (now) {
+        var top = li.getBoundingClientRect().top, safe = 80;
+        if (top < safe) window.scrollBy({ top: top - safe, behavior: "smooth" });
+      }
       return;
     }
     if (e.target.closest("[data-gf-action]")) setTimeout(updateProgress, 60);
